@@ -29,4 +29,5 @@ g++ CampusEscape.cpp -o CampusEscape -lglut -lGLU -lGL
 - ESC: exit
 
 ## Made by
-Your Name - Student ID
+Ahona Tabassum - Student ID: 242311126
+Varendra University 
