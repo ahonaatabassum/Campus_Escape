@@ -16,8 +16,10 @@ Collect all the books to finish the level. Do not get caught by the guards.
 - Score, lives and level are shown at the top.
 
 ## How to run
+```
 g++ CampusEscape.cpp -o CampusEscape -lglut -lGLU -lGL
 ./CampusEscape
+```
 
 ## Controls
 - Arrow keys or W A S D: move
@@ -25,3 +27,6 @@ g++ CampusEscape.cpp -o CampusEscape -lglut -lGLU -lGL
 - P: pause
 - R: restart
 - ESC: exit
+
+## Made by
+Your Name - Student ID
