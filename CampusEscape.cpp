@@ -259,9 +259,11 @@ void updateGuard(Guard& g)
         g.a.t = 0;
     }
 }
+
 // player moves smoothly from cell to cell, t = progress 0..1
 void updatePlayer()
 {
+
     if (wantDir >= 0 && player.dir >= 0 && wantDir == (player.dir + 2) % 4 && player.t < 1) {
         int tr = player.r, tc = player.c;
         player.r = player.pr; player.c = player.pc;
@@ -673,4 +675,111 @@ void display()
             glColor3f(0.3f, 1.0f, 0.4f);
             textCenter(WIN_H / 2.0f + 20, "LEVEL CLEARED!", GLUT_BITMAP_TIMES_ROMAN_24);
             glColor3f(1, 1, 1);
-            textCenter(WIN_H / 2.0f - 15, "Press ENTER for the next level", GLUT_BITM
+            textCenter(WIN_H / 2.0f - 15, "Press ENTER for the next level", GLUT_BITMAP_HELVETICA_18);
+        }
+        if (state == S_OVER) {
+            dim();
+            char buf[64];
+            glColor3f(1.0f, 0.3f, 0.3f);
+            textCenter(WIN_H / 2.0f + 20, "GAME OVER - You were caught!", GLUT_BITMAP_TIMES_ROMAN_24);
+            glColor3f(1, 1, 1);
+            sprintf(buf, "Final score: %d", score);
+            textCenter(WIN_H / 2.0f - 15, buf, GLUT_BITMAP_HELVETICA_18);
+            textCenter(WIN_H / 2.0f - 45, "Press R to play again", GLUT_BITMAP_HELVETICA_18);
+        }
+        if (state == S_WIN) {
+            dim();
+            char buf[64];
+            glColor3f(1.0f, 0.85f, 0.1f);
+            textCenter(WIN_H / 2.0f + 20, "YOU GRADUATED! YOU WIN!", GLUT_BITMAP_TIMES_ROMAN_24);
+            glColor3f(1, 1, 1);
+            sprintf(buf, "Final score: %d", score);
+            textCenter(WIN_H / 2.0f - 15, buf, GLUT_BITMAP_HELVETICA_18);
+            textCenter(WIN_H / 2.0f - 45, "Press R to play again", GLUT_BITMAP_HELVETICA_18);
+        }
+    }
+    glutSwapBuffers();
+}
+
+void keyboard(unsigned char k, int, int)
+{
+    if (k == 27) exit(0);
+
+    if (k == 13) {
+        if (state == S_MENU) newGame();
+        else if (state == S_CLEAR) { level++; loadLevel(); state = S_PLAY; }
+    }
+    if (k == 'r' || k == 'R') newGame();
+    if ((k == 'p' || k == 'P') && state == S_PLAY) paused = !paused;
+
+    if (k == 'w' || k == 'W') wantDir = 0;
+    if (k == 'd' || k == 'D') wantDir = 1;
+    if (k == 's' || k == 'S') wantDir = 2;
+    if (k == 'a' || k == 'A') wantDir = 3;
+}
+
+void special(int k, int, int)
+{
+    if (k == GLUT_KEY_UP)    wantDir = 0;
+    if (k == GLUT_KEY_RIGHT) wantDir = 1;
+    if (k == GLUT_KEY_DOWN)  wantDir = 2;
+    if (k == GLUT_KEY_LEFT)  wantDir = 3;
+}
+
+void timer(int)
+{
+    tick++;
+    if (state == S_PLAY && !paused) {
+        update();
+    }
+    else if (state == S_DEAD) {
+        deadTimer--;
+        if (deadTimer <= 0) {
+            if (lives <= 0) state = S_OVER;
+            else { resetActors(); coffeeTimer = 0; state = S_PLAY; }
+        }
+    }
+    glutPostRedisplay();
+    glutTimerFunc(16, timer, 0);
+}
+
+void reshape(int w, int h)
+{
+    glViewport(0, 0, w, h);
+}
+
+void init()
+{
+    glClearColor(0.0f, 0.0f, 0.05f, 1.0f);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluOrtho2D(0, WIN_W, 0, WIN_H);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_LINE_SMOOTH);
+
+    loadLevel();
+}
+
+int main(int argc, char** argv)
+{
+    srand((unsigned)time(NULL));
+
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
+    glutInitWindowSize(WIN_W, WIN_H);
+    glutInitWindowPosition(100, 20);
+    glutCreateWindow("Campus Escape - CSE 3102 Computer Graphics");
+
+    init();
+    glutDisplayFunc(display);
+    glutReshapeFunc(reshape);
+    glutKeyboardFunc(keyboard);
+    glutSpecialFunc(special);
+    glutTimerFunc(16, timer, 0);
+    glutMainLoop();
+    return 0;
+}
